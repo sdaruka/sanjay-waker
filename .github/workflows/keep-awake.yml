@@ -1,0 +1,32 @@
+name: keep-sanjay-awake
+
+# Resumes the sandbox if it paused itself, then pings it so the 30-minute idle
+# timer resets. Every 20 min leaves a 10-minute margin.
+on:
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: keep-awake
+  cancel-in-progress: false
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install instabox CLI
+        run: npm i -g instabox
+
+      - name: Wake and ping
+        env:
+          INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
+          INSTABOX_MACHINE: sanjay
+          WAKER_LOG: waker.log
+        run: |
+          chmod +x waker.sh
+          ./waker.sh
+          cat waker.log
